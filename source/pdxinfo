@@ -1,0 +1,7 @@
+name=KranKamp
+author=Kai Kunze
+description=Pitch a tent beside every tree with the crank: each one swings round its tree, and tents never touch.
+bundleID=de.kaikunze.krankamp
+version=1.0.0
+buildNumber=1
+imagePath=images/launcher
