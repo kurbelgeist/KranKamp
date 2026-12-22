@@ -310,5 +310,17 @@ do
 	ok(cur == 0, "a lapsed streak shows 0 on the feats tab")
 end
 
+-- a hand that stops between two detents still gets its warnings
+do
+	local G = Game.new({ save = {}, day = 5 })
+	G.state = "select"
+	Game.start(G, {}, 1, 1)
+	onTree(G, 1)
+	G.play.settle = 0
+	tick(G, { crank = 7 })
+	for _ = 1, 40 do tick(G, { crank = 0 }) end
+	ok(Game.settled(G.play), "the board settles with crank travel left over")
+end
+
 print(passes .. " passed, " .. fails .. " failed")
 os.exit(fails == 0 and 0 or 1)

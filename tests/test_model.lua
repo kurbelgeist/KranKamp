@@ -81,5 +81,35 @@ for d, D in ipairs(Camps) do
 end
 ok(bad == 0, "every map starts open and its answer goes up legally, tent by tent (" .. bad .. " bad)")
 
+-- tents on right ground but tied to the wrong trees: a hint re-ties them, and
+-- adds none (it once solved the whole map)
+do
+	local repaired = 0
+	for d = 1, #Camps do
+		for _, p in ipairs(Camps[d].maps) do
+			local B = Board.new(p)
+			-- pitch from every tree onto any answer cell that is not its own
+			for k = 1, #B.trees do
+				for s = 1, 4 do
+					local cell = Board.cellOf(B, k, s)
+					if cell and s ~= B.pair[k] and B.sol[cell] and not B.tentAt[cell] and B.dir[k] == 0 then Board.setDir(B, k, s) end
+				end
+			end
+			for _ = 1, 60 do
+				local h = Board.hint(B)
+				if not h then break end
+				local n = Board.tents(B)
+				Board.applyHint(B, h)
+				if h.repair then
+					repaired = repaired + 1
+					if Board.tents(B) ~= n then ok(false, "a repair changed the number of tents: " .. n .. " -> " .. Board.tents(B)) end
+				end
+			end
+			if not Board.solved(B) then ok(false, "hints did not finish a badly tied map") end
+		end
+	end
+	ok(repaired > 0, "badly tied maps came up (" .. repaired .. ")")
+end
+
 print(passes .. " passed, " .. fails .. " failed")
 os.exit(fails == 0 and 0 or 1)

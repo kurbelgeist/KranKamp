@@ -384,7 +384,7 @@ local function tickPlay(G, inp, dt, evs)
 		end
 	end
 	local was = P.settle or 9
-	if math.abs(P.acc) < 1 and math.abs(inp.crank or 0) < 1 then P.settle = was + dt end
+	if math.abs(inp.crank or 0) < 1 then P.settle = was + dt end   -- (a hand rarely stops on a detent)
 	if was < Game.SETTLE and (P.settle or 9) >= Game.SETTLE then settleNow(G, evs) end
 
 	if inp.leave then
@@ -467,6 +467,7 @@ local function tickPlay(G, inp, dt, evs)
 		else
 			local on = Board.toggleGrass(B, cell)
 			ev(evs, "grass", { on = on })
+			checkUnits(G)   -- grass can leave a tree without room
 		end
 	end
 	-- A (docked play): on a tree, one stop clockwise; on open ground, pitch a
@@ -475,11 +476,13 @@ local function tickPlay(G, inp, dt, evs)
 		if k then
 			swing(G, evs, k, 1)
 		else
-			local done = false
+			local done, why = false, nil
 			for d = 1, 4 do
 				local tr, tc = P.r - Board.DIRS[d][1], P.c - Board.DIRS[d][2]
 				local j = (tr >= 1 and tr <= B.h and tc >= 1 and tc <= B.w) and B.treeAt[(tr - 1) * B.w + tc]
-				if j and B.dir[j] == 0 and Board.canPlace(B, j, d) then
+				local free, no = false, nil
+				if j and B.dir[j] == 0 then free, no = Board.canPlace(B, j, d); why = why or no end
+				if free then
 					local old = B.dir[j]
 					Board.setDir(B, j, d)
 					P.flash[j] = 0.35
@@ -490,7 +493,7 @@ local function tickPlay(G, inp, dt, evs)
 					break
 				end
 			end
-			if not done then ev(evs, "refuse", { why = B.grass[cell] and "grass" or "notree" }) end
+			if not done then ev(evs, "refuse", { why = B.grass[cell] and "grass" or why or "notree" }) end
 		end
 		if G.state ~= "play" then return end
 	end

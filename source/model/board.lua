@@ -214,10 +214,11 @@ end
 
 function Board.applyHint(B, h)
 	if h.repair then
+		-- the same tents, tied to the answer's trees: no tent more
+		local had = {}
+		for k = 1, #B.trees do had[k] = B.tentAt[Board.cellOf(B, k, B.pair[k])] ~= nil end
 		for k = 1, #B.trees do Board.setDir(B, k, 0) end
-		for k = 1, #B.trees do
-			if B.sol[Board.cellOf(B, k, B.pair[k])] then Board.setDir(B, k, B.pair[k]) end
-		end
+		for k = 1, #B.trees do if had[k] then Board.setDir(B, k, B.pair[k]) end end
 		return
 	end
 	local cell = Board.cellOf(B, h.k, h.d)
