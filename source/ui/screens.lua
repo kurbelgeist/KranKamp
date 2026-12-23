@@ -9,7 +9,7 @@ Ui = {}
 
 local W <const>, B <const> = gfx.kColorWhite, gfx.kColorBlack
 local NAMES <const> = { "Meadow", "Orchard", "Forest", "Valley", "Highlands" }
-local SHORT <const> = { "MEADOW", "ORCHARD", "FOREST", "VALLEY", "HIGHLANDS" }
+local SHORT <const> = { "MEADOW", "ORCHARD", "FOREST", "VALLEY", "HIGHLAND" }
 local MONTHS <const> = { "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC" }
 Ui.NAMES = NAMES
 
