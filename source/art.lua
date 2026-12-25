@@ -168,7 +168,9 @@ function Art.board(P, t, frac)
 			gfx.setColor(B); gfx.fillCircleAtPoint(cx, cy, R - 3)
 			Art.text(tostring(n), cx, cy - f:getHeight() // 2, f, "center")
 		elseif st == "ok" then
-			gfx.setColor(W); gfx.setLineWidth(2); gfx.drawCircleAtPoint(cx, cy, R); gfx.setLineWidth(1)
+			-- a thin ring on small cells: a 2 px one swallows the top and
+			-- bottom of a "0" and leaves it reading as "11"
+			gfx.setColor(W); gfx.setLineWidth(cs >= 24 and 2 or 1); gfx.drawCircleAtPoint(cx, cy, R); gfx.setLineWidth(1)
 			Art.text(tostring(n), cx, cy - f:getHeight() // 2, f, "center")
 		else
 			gfx.setColor(W); gfx.fillCircleAtPoint(cx, cy, R)
